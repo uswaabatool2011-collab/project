@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackLab — Learn Ethical Hacking</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">
+      <span class="logo-icon">🔒</span>
+      <span class="logo-text">Hack<span class="logo-accent">Lab</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="rooms.html" class="nav-link">Rooms</a>
+      <a href="profile.html" class="nav-link">Profile</a>
+      <a href="login.html" id="nav-login" class="btn-login">Login</a>
+      <span id="nav-user" style="display:none;color:#00ff88;font-family:monospace;font-size:14px;"></span>
+      <a href="login.html" class="btn-signup">Start Free →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">// ETHICAL HACKING PLATFORM</div>
+        <h1 id="hero-title">Learn <span class="highlight">Ethical Hacking</span><br>By Actually Doing It</h1>
+        <p class="hero-sub">Practice real hacking skills in isolated browser-based virtual machines. No setup needed. Start hacking in seconds.</p>
+        <div class="hero-btns">
+          <a href="login.html" class="btn-primary" data-action="start">Start Hacking Free →</a>
+          <a href="rooms.html" class="btn-secondary">Browse Rooms</a>
+        </div>
+        <div class="hero-stats-row">
+          <div class="hero-stat"><span class="hero-stat-num">10+</span><span class="hero-stat-label">Rooms</span></div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat"><span class="hero-stat-num">1k+</span><span class="hero-stat-label">Students</span></div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat"><span class="hero-stat-num">100%</span><span class="hero-stat-label">Free</span></div>
+        </div>
+      </div>
+      <div class="hero-terminal">
+        <div class="terminal-wrap">
+          <div class="terminal-bar">
+            <div class="terminal-dots">
+              <span class="tdot red"></span>
+              <span class="tdot yellow"></span>
+              <span class="tdot green"></span>
+            </div>
+            <span class="terminal-title">kali@hacklab ~ $</span>
+          </div>
+          <div class="terminal-body">
+            <div class="tline"><span class="tprompt">kali@hacklab:~$</span> <span class="tcmd">nmap -sV 10.10.10.5</span></div>
+            <div class="tline tout">Starting Nmap 7.94 scan...</div>
+            <div class="tline tout">PORT &nbsp;&nbsp;&nbsp; STATE SERVICE VERSION</div>
+            <div class="tline tout">22/tcp &nbsp; open &nbsp;ssh &nbsp;&nbsp; OpenSSH 8.2</div>
+            <div class="tline tout">80/tcp &nbsp; open &nbsp;http &nbsp; Apache 2.4</div>
+            <div class="tline tgreen">3306/tcp open &nbsp;mysql ← VULNERABLE</div>
+            <div class="tline"><span class="tprompt">kali@hacklab:~$</span> <span class="tcmd">searchsploit mysql 3306</span></div>
+            <div class="tline tout">Exploits found: <span class="tgreen">12</span></div>
+            <div class="tline"><span class="tprompt">kali@hacklab:~$</span> <span class="tcursor">█</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE STRIP -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span>Linux Fundamentals</span><span class="mx">✦</span>
+      <span>Network Recon</span><span class="mx">✦</span>
+      <span>Web Exploitation</span><span class="mx">✦</span>
+      <span>Privilege Escalation</span><span class="mx">✦</span>
+      <span>Buffer Overflow</span><span class="mx">✦</span>
+      <span>Active Directory</span><span class="mx">✦</span>
+      <span>Cryptography</span><span class="mx">✦</span>
+      <span>Reverse Engineering</span><span class="mx">✦</span>
+      <span>Metasploit</span><span class="mx">✦</span>
+      <span>CTF Challenges</span><span class="mx">✦</span>
+      <span>Linux Fundamentals</span><span class="mx">✦</span>
+      <span>Network Recon</span><span class="mx">✦</span>
+      <span>Web Exploitation</span><span class="mx">✦</span>
+      <span>Privilege Escalation</span><span class="mx">✦</span>
+      <span>Buffer Overflow</span><span class="mx">✦</span>
+      <span>Active Directory</span><span class="mx">✦</span>
+      <span>Cryptography</span><span class="mx">✦</span>
+      <span>Reverse Engineering</span><span class="mx">✦</span>
+      <span>Metasploit</span><span class="mx">✦</span>
+      <span>CTF Challenges</span><span class="mx">✦</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="section-header">
+      <div class="section-tag">// WHY HACKLAB</div>
+      <h2 class="section-title">Everything You Need To <span class="highlight">Hack Ethically</span></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrap green">🖥️</div>
+        <h3>Browser-Based VMs</h3>
+        <p>Real Kali Linux containers running directly in your browser. No VM setup, no downloads.</p>
+        <div class="feature-tag">Docker Powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap blue">🎯</div>
+        <h3>Guided Learning Paths</h3>
+        <p>Structured rooms from beginner to advanced with real questions, hints, and answer validation.</p>
+        <div class="feature-tag">10+ Rooms</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap yellow">🏆</div>
+        <h3>Earn Points & Badges</h3>
+        <p>Complete challenges, earn points, unlock badges and climb the leaderboard.</p>
+        <div class="feature-tag">Gamified</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap red">🔐</div>
+        <h3>Isolated Networks</h3>
+        <p>Every user gets their own isolated container. 100% safe, legal, and private.</p>
+        <div class="feature-tag">Per-User Isolation</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOMS PREVIEW -->
+  <section class="rooms-preview">
+    <div class="section-header">
+      <div class="section-tag">// POPULAR ROOMS</div>
+      <h2 class="section-title">Start Your <span class="highlight">Hacking Journey</span></h2>
+    </div>
+    <div class="rooms-grid">
+      <div class="room-card" onclick="window.location.href='rooms.html'">
+        <div class="room-card-top">
+          <span class="room-emoji">🐧</span>
+          <span class="room-diff easy">Easy</span>
+        </div>
+        <h3>Linux Fundamentals</h3>
+        <p>Master the command line, file permissions, and shell scripting used in every hack.</p>
+        <div class="room-meta">
+          <span class="room-users">👥 5.2k users</span>
+          <span class="room-pts">+100 pts</span>
+        </div>
+        <div class="room-tags">
+          <span class="rtag">linux</span>
+          <span class="rtag">bash</span>
+          <span class="rtag">cli</span>
+        </div>
+        <a href="rooms.html" class="btn-room" onclick="event.stopPropagation()">Start Room →</a>
+      </div>
+      <div class="room-card featured" onclick="window.location.href='rooms.html'">
+        <div class="featured-badge">🔥 POPULAR</div>
+        <div class="room-card-top">
+          <span class="room-emoji">🌐</span>
+          <span class="room-diff medium">Medium</span>
+        </div>
+        <h3>Web Exploitation</h3>
+        <p>SQL injection, XSS, command injection and more. Hack real vulnerable web apps.</p>
+        <div class="room-meta">
+          <span class="room-users">👥 4.1k users</span>
+          <span class="room-pts">+200 pts</span>
+        </div>
+        <div class="room-tags">
+          <span class="rtag">sqli</span>
+          <span class="rtag">xss</span>
+          <span class="rtag">burpsuite</span>
+        </div>
+        <a href="rooms.html" class="btn-room" onclick="event.stopPropagation()">Start Room →</a>
+      </div>
+      <div class="room-card" onclick="window.location.href='rooms.html'">
+        <div class="room-card-top">
+          <span class="room-emoji">💥</span>
+          <span class="room-diff hard">Hard</span>
+        </div>
+        <h3>Buffer Overflow</h3>
+        <p>Understand memory corruption, EIP control and write your first shellcode exploit.</p>
+        <div class="room-meta">
+          <span class="room-users">👥 2.8k users</span>
+          <span class="room-pts">+350 pts</span>
+        </div>
+        <div class="room-tags">
+          <span class="rtag">pwn</span>
+          <span class="rtag">gdb</span>
+          <span class="rtag">assembly</span>
+        </div>
+        <a href="rooms.html" class="btn-room" onclick="event.stopPropagation()">Start Room →</a>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px">
+      <a href="rooms.html" class="btn-secondary">View All Rooms →</a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <div class="section-header">
+      <div class="section-tag">// HOW IT WORKS</div>
+      <h2 class="section-title">Hack In <span class="highlight">3 Simple Steps</span></h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Create Account</h3>
+        <p>Sign up for free in seconds. No credit card needed.</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Pick a Room</h3>
+        <p>Choose from beginner to advanced hacking challenges.</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>Start Hacking</h3>
+        <p>Launch your Kali terminal and start solving challenges.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>Ready To Start <span class="highlight">Hacking?</span></h2>
+      <p>Join thousands of students learning ethical hacking on HackLab.</p>
+      <a href="login.html" class="btn-primary large">Create Free Account →</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-logo">🔒 HackLab</div>
+      <div class="footer-links">
+        <a href="rooms.html">Rooms</a>
+        <a href="profile.html">Profile</a>
+        <a href="login.html">Login</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 HackLab. Learn ethical hacking the right way.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

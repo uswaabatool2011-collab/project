@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HackLab — Room</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0a0c0f;--surface:#0f1318;--surface2:#141920;--border:#1e2530;--green:#00ff88;--green-dim:#00ff8818;--yellow:#ffd700;--red:#ff3c5a;--blue:#4da6ff;--text:#c9d1d9;--text-dim:#586069;--mono:'Share Tech Mono',monospace;--sans:'Rajdhani',sans-serif;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,136,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+    nav{background:rgba(10,12,15,0.95);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+    .nav-logo{font-family:var(--mono);font-size:1.1rem;color:var(--green);text-shadow:0 0 12px var(--green);text-decoration:none;}
+    .btn-back{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);background:none;border:1px solid var(--border);padding:6px 14px;cursor:pointer;border-radius:3px;transition:all 0.2s;text-decoration:none;}
+    .btn-back:hover{border-color:var(--green);color:var(--green);}
+    .layout{max-width:1400px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:340px 1fr;gap:24px;position:relative;z-index:1;}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+    .room-header{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden;}
+    .room-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);}
+    .room-icon-big{font-size:2.6rem;margin-bottom:10px;display:block;}
+    .room-title-big{font-size:1.3rem;font-weight:700;color:#e6edf3;margin-bottom:6px;}
+    .room-desc-full{font-size:0.88rem;color:var(--text-dim);line-height:1.6;margin-bottom:14px;}
+    .room-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+    .badge{font-family:var(--mono);font-size:0.67rem;padding:3px 9px;border-radius:2px;text-transform:uppercase;}
+    .badge-easy{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.25);}
+    .badge-medium{background:rgba(255,215,0,0.1);color:var(--yellow);border:1px solid rgba(255,215,0,0.25);}
+    .badge-hard{background:rgba(255,60,90,0.1);color:var(--red);border:1px solid rgba(255,60,90,0.25);}
+    .badge-cat{background:rgba(77,166,255,0.1);color:var(--blue);border:1px solid rgba(77,166,255,0.2);}
+    .room-pts-label{font-family:var(--mono);font-size:0.8rem;color:var(--yellow);}
+    .progress-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:18px;margin-bottom:18px;}
+    .progress-label{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-bottom:10px;display:flex;justify-content:space-between;}
+    .progress-label span{color:var(--green);}
+    .progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+    .progress-fill{height:100%;background:var(--green);box-shadow:0 0 10px var(--green);border-radius:3px;transition:width 0.5s ease;}
+    .tasks-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+    .tasks-header{padding:14px 18px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;}
+    .task-item{padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;user-select:none;}
+    .task-item:last-child{border-bottom:none;}
+    .task-item:hover{background:var(--surface2);}
+    .task-item.done{opacity:0.6;}
+    .task-top{display:flex;align-items:flex-start;gap:12px;}
+    .task-check{width:17px;height:17px;border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all 0.15s;font-size:0.65rem;color:#0a0c0f;}
+    .task-item.done .task-check{background:var(--green);border-color:var(--green);}
+    .task-name{font-size:0.88rem;color:#e6edf3;margin-bottom:2px;font-weight:600;}
+    .task-item.done .task-name{text-decoration:line-through;color:var(--text-dim);}
+    .task-desc-side{font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);}
+    .start-section{margin-bottom:22px;}
+    .btn-start{width:100%;padding:14px;background:transparent;border:1px solid var(--green);color:var(--green);font-family:var(--mono);font-size:1rem;letter-spacing:0.1em;cursor:pointer;border-radius:3px;position:relative;overflow:hidden;transition:all 0.2s;}
+    .btn-start::before{content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform 0.25s ease;z-index:0;}
+    .btn-start:hover::before{transform:scaleX(1);}
+    .btn-start:hover{color:#0a0c0f;}
+    .btn-start span{position:relative;z-index:1;}
+    .btn-start:disabled{opacity:0.5;cursor:not-allowed;}
+    .btn-start:disabled::before{display:none;}
+    .machine-status{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);margin-top:8px;}
+    .completion-banner{background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.3);border-radius:4px;padding:18px 22px;margin-bottom:22px;display:none;align-items:center;gap:14px;}
+    .completion-banner.show{display:flex;}
+    .completion-icon{font-size:1.8rem;}
+    .completion-text h3{font-family:var(--mono);color:var(--green);font-size:0.88rem;margin-bottom:3px;}
+    .completion-text p{font-size:0.83rem;color:var(--text-dim);}
+    .terminal-wrap{background:#050709;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:22px;}
+    .terminal-title-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+    .dot{width:10px;height:10px;border-radius:50%;}
+    .dot-red{background:#ff5f57;}.dot-yellow{background:#febc2e;}.dot-green{background:#28c840;}
+    .terminal-label{font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);margin-left:8px;}
+    .terminal-body{padding:16px;min-height:260px;max-height:320px;overflow-y:auto;font-family:var(--mono);font-size:0.8rem;line-height:1.75;}
+    .t-line{display:flex;gap:8px;margin-bottom:2px;flex-wrap:wrap;word-break:break-all;}
+    .t-prompt{color:var(--green);white-space:nowrap;flex-shrink:0;}
+    .t-cmd{color:var(--text);}
+    .out{color:var(--text-dim);}
+    .out.success{color:var(--green);}
+    .out.error{color:var(--red);}
+    .out.info{color:var(--blue);}
+    .terminal-input-row{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);}
+    .t-prompt-label{font-family:var(--mono);font-size:0.8rem;color:var(--green);white-space:nowrap;}
+    .terminal-input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:0.8rem;caret-color:var(--green);}
+    /* TASK CARDS */
+    .task-cards{display:flex;flex-direction:column;gap:16px;margin-bottom:22px;}
+    .task-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:border-color 0.2s;}
+    .task-card.active{border-color:var(--green);}
+    .task-card.completed{border-color:rgba(0,255,136,0.3);opacity:0.75;}
+    .task-card-header{padding:16px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.15s;}
+    .task-card-header:hover{background:var(--surface2);}
+    .task-card-num{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);min-width:28px;}
+    .task-card-title{font-size:0.95rem;font-weight:700;color:#e6edf3;flex:1;}
+    .task-card.completed .task-card-title{text-decoration:line-through;color:var(--text-dim);}
+    .task-card-check{font-size:0.82rem;color:var(--green);font-family:var(--mono);white-space:nowrap;}
+    .task-card-body{padding:0 20px 20px;display:none;}
+    .task-card.active .task-card-body{display:block;}
+    /* Description */
+    .task-card-desc{font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:14px;padding:12px 14px;background:var(--surface2);border-radius:3px;border-left:3px solid var(--border);}
+    /* Try This */
+    .try-this{margin-bottom:14px;}
+    .try-this-label{font-family:var(--mono);font-size:0.7rem;color:var(--green);letter-spacing:0.1em;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+    .try-this-cmd{background:#050709;border:1px solid var(--border);border-radius:3px;padding:10px 14px;font-family:var(--mono);font-size:0.82rem;color:var(--green);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;transition:border-color 0.2s;}
+    .try-this-cmd:hover{border-color:var(--green);}
+    .try-this-copy{font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);white-space:nowrap;padding:3px 8px;border:1px solid var(--border);border-radius:2px;transition:all 0.2s;}
+    .try-this-copy:hover{border-color:var(--green);color:var(--green);}
+    /* Question */
+    .task-question{font-family:var(--mono);font-size:0.82rem;color:var(--text);margin-bottom:10px;padding:10px 14px;background:var(--surface2);border-radius:3px;border-left:3px solid var(--blue);}
+    .task-answer-row{display:flex;gap:8px;margin-bottom:8px;}
+    .task-answer-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:9px 12px;color:var(--green);font-family:var(--mono);font-size:0.82rem;outline:none;transition:border-color 0.2s;}
+    .task-answer-input:focus{border-color:var(--green);}
+    .task-answer-input::placeholder{color:var(--text-dim);}
+    .task-answer-input:disabled{opacity:0.5;}
+    .btn-check{padding:9px 16px;background:transparent;border:1px solid var(--green);color:var(--green);font-family:var(--mono);font-size:0.78rem;cursor:pointer;border-radius:3px;transition:all 0.2s;white-space:nowrap;}
+    .btn-check:hover{background:var(--green);color:#0a0c0f;}
+    .btn-check:disabled{opacity:0.5;cursor:not-allowed;}
+    .btn-hint{padding:9px 16px;background:transparent;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:0.78rem;cursor:pointer;border-radius:3px;transition:all 0.2s;white-space:nowrap;}
+    .btn-hint:hover{border-color:var(--yellow);color:var(--yellow);}
+    .task-feedback{font-family:var(--mono);font-size:0.76rem;margin-top:6px;display:none;}
+    .task-feedback.show{display:block;}
+    .task-feedback.ok{color:var(--green);}
+    .task-feedback.fail{color:var(--red);}
+    .task-hint-text{font-family:var(--mono);font-size:0.76rem;color:var(--yellow);margin-top:8px;padding:8px 12px;background:rgba(255,215,0,0.04);border:1px solid rgba(255,215,0,0.15);border-radius:3px;display:none;}
+    .task-hint-text.show{display:block;}
+    .resources-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:22px;}
+    .resources-section h3{font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:14px;}
+    .resource-link{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text);font-size:0.88rem;transition:color 0.2s;}
+    .resource-link:last-child{border-bottom:none;}
+    .resource-link:hover{color:var(--green);}
+    .resource-link .arrow{color:var(--text-dim);font-family:var(--mono);font-size:0.78rem;}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">🔒 HackLab</a>
+    <a href="rooms.html" class="btn-back">← BACK TO ROOMS</a>
+  </nav>
+  <div class="layout">
+    <aside>
+      <div class="room-header">
+        <span class="room-icon-big" id="room-icon">⏳</span>
+        <div class="room-title-big" id="room-title">Loading...</div>
+        <div class="room-desc-full" id="room-desc"></div>
+        <div class="room-badges" id="room-badges"></div>
+        <div class="room-pts-label" id="room-pts"></div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-label">PROGRESS <span id="progress-text">0 / 0</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="tasks-section">
+        <div class="tasks-header">// TASKS</div>
+        <div id="task-list"></div>
+      </div>
+    </aside>
+    <div class="main-content">
+
+      <div class="start-section">
+        <button class="btn-start" id="start-btn" onclick="startMachine()">
+          <span id="start-btn-text">⚡ START MACHINE</span>
+        </button>
+        <div class="machine-status" id="machine-status"></div>
+      </div>
+
+      <div class="completion-banner" id="completion-banner">
+        <div class="completion-icon">🏆</div>
+        <div class="completion-text">
+          <h3>// ROOM COMPLETED</h3>
+          <p>All tasks done. Points added to your profile.</p>
+        </div>
+      </div>
+
+      <div class="terminal-wrap" id="terminal-wrap">
+        <div class="terminal-title-bar">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span class="terminal-label">hacklab@terminal ~ attack box</span>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+          <div class="t-line"><span class="out info">HackLab Terminal v1.0 — simulated environment</span></div>
+          <div class="t-line"><span class="out">Type <span style="color:var(--green)">help</span> to see available commands. Click ⚡ START MACHINE for a real Kali terminal.</span></div>
+        </div>
+        <div class="terminal-input-row">
+          <span class="t-prompt-label">user@hacklab:~$</span>
+          <input class="terminal-input" id="terminal-input" placeholder="type a command..." autocomplete="off" spellcheck="false"/>
+        </div>
+      </div>
+
+      <div class="task-cards" id="task-cards"></div>
+
+      <div class="resources-section">
+        <h3>// RESOURCES</h3>
+        <a href="https://overthewire.org" target="_blank" class="resource-link"><span>OverTheWire: Bandit</span><span class="arrow">→</span></a>
+        <a href="https://linuxcommand.org" target="_blank" class="resource-link"><span>The Linux Command Line</span><span class="arrow">→</span></a>
+        <a href="https://gtfobins.github.io" target="_blank" class="resource-link"><span>GTFOBins</span><span class="arrow">→</span></a>
+        <a href="https://explainshell.com" target="_blank" class="resource-link"><span>ExplainShell</span><span class="arrow">→</span></a>
+        <a href="https://portswigger.net/web-security" target="_blank" class="resource-link"><span>PortSwigger Web Security Academy</span><span class="arrow">→</span></a>
+        <a href="https://book.hacktricks.xyz" target="_blank" class="resource-link"><span>HackTricks — Pentesting Cheatsheets</span><span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <script src="rooms.js"></script>
+  <script>
+    let session=null,room=null,progress={},cmdHistory=[],histIdx=-1;
+
+    const COMMANDS={
+      help:()=>[{c:'info',t:'Commands: whoami, ls, cat [file], nmap, hint, clear, pwd, id, ifconfig, uname, history, ping'}],
+      whoami:()=>[{c:'success',t:session?.username||'agent'}],
+      pwd:()=>[{c:'',t:'/home/agent'}],
+      id:()=>[{c:'',t:'uid=1000(agent) gid=1000(agent) groups=1000(agent)'}],
+      uname:()=>[{c:'',t:'Linux hacklab 5.15.0 x86_64 GNU/Linux'}],
+      'uname -a':()=>[{c:'',t:'Linux hacklab 5.15.0-102-generic #112-Ubuntu SMP x86_64 GNU/Linux'}],
+      'uname -r':()=>[{c:'',t:'5.15.0-102-generic'}],
+      ifconfig:()=>[{c:'',t:'eth0: flags=4163<UP,BROADCAST,RUNNING>'},{c:'',t:'        inet 10.10.10.5  netmask 255.255.255.0'},{c:'',t:'        ether 02:42:ac:11:00:05'}],
+      'ip a':()=>[{c:'',t:'1: lo: <LOOPBACK> inet 127.0.0.1/8'},{c:'',t:'2: eth0: <BROADCAST> inet 10.10.10.5/24'}],
+      ls:()=>[{c:'',t:'flag.txt  notes.txt  vuln_binary  scripts/'}],
+      'ls -la':()=>[{c:'',t:'total 32'},{c:'',t:'drwxr-xr-x 3 agent agent 4096 flag.txt'},{c:'',t:'-rw-r--r-- 1 agent agent   32 flag.txt'},{c:'',t:'-rw-r--r-- 1 agent agent  128 notes.txt'},{c:'',t:'-rwsr-xr-x 1 root  root 8192 vuln_binary'}],
+      'ls /':()=>[{c:'',t:'bin  boot  dev  etc  home  lib  media  mnt  opt  proc  root  run  srv  sys  tmp  usr  var'}],
+      'cat flag.txt':()=>[{c:'success',t:'flag{h4ckl4b_r00t3d_1t}'}],
+      'cat notes.txt':()=>[{c:'',t:'# Notes'},{c:'',t:'SUID bit on vuln_binary could be useful...'},{c:'',t:'Check sudo rights: sudo -l'}],
+      'cat /etc/passwd':()=>[{c:'',t:'root:x:0:0:root:/root:/bin/bash'},{c:'',t:'agent:x:1000:1000::/home/agent:/bin/bash'},{c:'',t:'player:x:1001:1001::/home/player:/bin/bash'}],
+      'sudo -l':()=>[{c:'info',t:'User agent may run the following commands:'},{c:'success',t:'    (ALL) NOPASSWD: /usr/bin/vim'}],
+      'find / -perm -4000':()=>[{c:'',t:'/usr/bin/vim.basic'},{c:'',t:'/usr/bin/sudo'},{c:'',t:'/usr/bin/newgrp'},{c:'success',t:'/usr/bin/vim — SUID binary found!'}],
+      nmap:()=>[{c:'info',t:'Starting Nmap 7.94...'},{c:'',t:'PORT     STATE SERVICE'},{c:'',t:'22/tcp   open  ssh'},{c:'',t:'80/tcp   open  http'},{c:'success',t:'3306/tcp open  mysql ← potentially vulnerable'}],
+      'nmap -sV localhost':()=>[{c:'info',t:'Nmap scan report for localhost'},{c:'',t:'22/tcp open ssh OpenSSH 8.2p1'},{c:'',t:'80/tcp open http Apache 2.4.41'}],
+      ping:()=>[{c:'info',t:'PING 8.8.8.8 (8.8.8.8): 56 bytes'},{c:'',t:'64 bytes from 8.8.8.8: icmp_seq=0 ttl=118 time=12.4 ms'},{c:'success',t:'1 packets transmitted, 1 received, 0% packet loss'}],
+      'ping -c 4 8.8.8.8':()=>[{c:'info',t:'PING 8.8.8.8: 56 bytes'},{c:'',t:'64 bytes: icmp_seq=1 ttl=118 time=11.2ms'},{c:'',t:'64 bytes: icmp_seq=2 ttl=118 time=10.8ms'},{c:'success',t:'4 packets, 0% loss, avg 11.0ms'}],
+      hint:()=>[{c:'info',t:'Hint: Check sudo rights with: sudo -l'},{c:'info',t:'Find SUID files: find / -perm -4000 2>/dev/null'},{c:'info',t:'GTFOBins: gtfobins.github.io'}],
+      history:()=>cmdHistory.length?cmdHistory.slice(0,10).map((c,i)=>({c:'',t:`  ${i+1}  ${c}`})):[{c:'',t:'No history yet.'}],
+      clear:()=>'__clear__',
+      'echo $PATH':()=>[{c:'',t:'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'}],
+      'ps aux':()=>[{c:'',t:'USER       PID %CPU %MEM COMMAND'},{c:'',t:'root         1  0.0  0.1 /sbin/init'},{c:'',t:'agent     1234  0.0  0.2 bash'},{c:'',t:'root      1337  0.0  0.1 /usr/sbin/sshd'}],
+      'cat /etc/crontab':()=>[{c:'',t:'# /etc/crontab'},{c:'',t:'*/5 * * * * root /opt/backup.sh'},{c:'success',t:'/opt/backup.sh runs as root every 5 mins — check if writable!'}],
+    };
+
+    async function startMachine(){
+      const btn=document.getElementById('start-btn');
+      const btnText=document.getElementById('start-btn-text');
+      const status=document.getElementById('machine-status');
+      const token=localStorage.getItem('hl_token');
+
+      if(!token){
+        status.textContent='// error: not logged in';
+        status.style.color='var(--red)';
+        return;
+      }
+
+      btn.disabled=true;
+      btnText.textContent='⚡ STARTING...';
+      status.textContent='// connecting to machine...';
+      status.style.color='var(--text-dim)';
+
+      try{
+        const roomId=localStorage.getItem('hl_current_room')||'default';
+        const res=await fetch(`http://localhost:3000/api/start-machine?room=${roomId}`,{
+          headers:{'Authorization':'Bearer '+token}
+        });
+        const data=await res.json();
+
+        if(data.url){
+          status.textContent='// machine online — terminal loaded';
+          status.style.color='var(--green)';
+          btnText.textContent='✓ MACHINE RUNNING';
+
+          if(data.vulnPort){
+            const info=document.createElement('div');
+            info.style.cssText='background:var(--surface);border:1px solid rgba(0,255,136,0.3);border-radius:4px;padding:16px;margin-bottom:16px;font-family:monospace;font-size:0.82rem;line-height:1.9;';
+            info.innerHTML=`
+              <div style="color:var(--green);margin-bottom:10px;font-weight:bold">// TARGET MACHINE ONLINE</div>
+              <div style="color:var(--text-dim)">SSH &nbsp;&nbsp;: <span style="color:var(--blue);user-select:all">ssh player@${data.vulnIP} -p 22</span></div>
+              <div style="color:var(--text-dim)">Pass &nbsp;: <span style="color:var(--blue)">password123</span></div>
+              <div style="color:var(--text-dim)">Web &nbsp;&nbsp;: <a href="${data.vulnWeb}" target="_blank" style="color:var(--blue)">${data.vulnWeb}</a></div>
+              <div style="color:var(--text-dim);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">User flag : <span style="color:var(--text-dim)">/home/player/flag.txt</span></div>
+              <div style="color:var(--text-dim)">Root flag : <span style="color:var(--text-dim)">/root/root.txt</span></div>
+            `;
+            document.querySelector('.start-section').after(info);
+          }
+
+          document.getElementById('terminal-wrap').innerHTML=`
+            <div class="terminal-title-bar">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+              <span class="terminal-label">kali@hacklab ~ $</span>
+            </div>
+            <iframe src="${data.url}"
+              style="width:100%;height:450px;border:none;background:#050709;"
+              allow="clipboard-read; clipboard-write">
+            </iframe>`;
+        } else {
+          throw new Error('No URL returned');
+        }
+      } catch(err){
+        status.textContent='// error: could not connect — is the server running?';
+        status.style.color='var(--red)';
+        btn.disabled=false;
+        btnText.textContent='⚡ START MACHINE';
+      }
+    }
+
+    function init(){
+      try{
+        const raw=localStorage.getItem('hl_session');
+        if(!raw) return window.location.href='login.html';
+        session=JSON.parse(raw);
+      } catch(e){
+        localStorage.removeItem('hl_session');
+        return window.location.href='login.html';
+      }
+      const roomId=localStorage.getItem('hl_current_room');
+      if(!roomId) return window.location.href='rooms.html';
+      room=ROOMS.find(r=>r.id===roomId);
+      if(!room) return window.location.href='rooms.html';
+      try{ progress=JSON.parse(localStorage.getItem('hl_progress_'+session.username)||'{}'); }
+      catch(e){ progress={}; }
+      if(!progress[room.id]) progress[room.id]={completed:false,tasksDone:0,taskStates:{}};
+      renderRoom();
+      setupTerminal();
+    }
+
+    function renderRoom(){
+      document.title='HackLab — '+room.title;
+      document.getElementById('room-icon').textContent=room.icon;
+      document.getElementById('room-title').textContent=room.title;
+      document.getElementById('room-desc').textContent=room.description;
+      document.getElementById('room-pts').textContent='+'+room.points+' pts on completion';
+      document.getElementById('room-badges').innerHTML=
+        `<span class="badge badge-${room.difficulty.toLowerCase()}">${room.difficulty}</span>
+         <span class="badge badge-cat">${room.category}</span>`;
+      renderSideTasks();
+      renderTaskCards();
+    }
+
+    function renderSideTasks(){
+      const p=progress[room.id];
+      document.getElementById('task-list').innerHTML=room.tasks.map((t,i)=>{
+        const done=p.taskStates[i]===true;
+        return `<div class="task-item ${done?'done':''}" onclick="scrollToTask(${i})">
+          <div class="task-top">
+            <div class="task-check">${done?'✓':''}</div>
+            <div>
+              <div class="task-name">Task ${i+1}: ${t.title}</div>
+              <div class="task-desc-side">${t.question}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      updateProgress();
+    }
+
+    function scrollToTask(i){
+      const card=document.getElementById('task-card-'+i);
+      if(card){ card.scrollIntoView({behavior:'smooth',block:'center'}); activateTask(i); }
+    }
+
+    function activateTask(i){
+      document.querySelectorAll('.task-card').forEach(c=>c.classList.remove('active'));
+      const card=document.getElementById('task-card-'+i);
+      if(card) card.classList.add('active');
+    }
+
+    function copyCmd(i){
+      const cmd=room.tasks[i].tryThis;
+      navigator.clipboard.writeText(cmd).then(()=>{
+        const btn=document.getElementById('copy-btn-'+i);
+        btn.textContent='COPIED!';
+        btn.style.color='var(--green)';
+        setTimeout(()=>{ btn.textContent='COPY'; btn.style.color=''; },1500);
+      });
+    }
+
+    function renderTaskCards(){
+      const p=progress[room.id];
+      const container=document.getElementById('task-cards');
+      container.innerHTML=room.tasks.map((t,i)=>{
+        const done=p.taskStates[i]===true;
+        return `<div class="task-card ${done?'completed':''} ${i===0?'active':''}" id="task-card-${i}">
+          <div class="task-card-header" onclick="activateTask(${i})">
+            <span class="task-card-num">// ${String(i+1).padStart(2,'0')}</span>
+            <span class="task-card-title">${t.title}</span>
+            ${done?'<span class="task-card-check">✓ DONE</span>':''}
+          </div>
+          <div class="task-card-body">
+            <div class="task-card-desc">${t.desc}</div>
+            ${t.tryThis ? `
+            <div class="try-this">
+              <div class="try-this-label">⚡ TRY THIS IN YOUR TERMINAL</div>
+              <div class="try-this-cmd" onclick="copyCmd(${i})">
+                <span style="flex:1">${t.tryThis}</span>
+                <span class="try-this-copy" id="copy-btn-${i}">COPY</span>
+              </div>
+            </div>` : ''}
+            <div class="task-question">❓ ${t.question}</div>
+            <div class="task-answer-row">
+              <input class="task-answer-input" id="ans-${i}" placeholder="your answer..." ${done?'disabled':''}
+                onkeydown="if(event.key==='Enter') checkAnswer(${i})"/>
+              <button class="btn-check" onclick="checkAnswer(${i})" ${done?'disabled':''}>CHECK</button>
+              <button class="btn-hint" onclick="showHint(${i})">HINT</button>
+            </div>
+            <div class="task-feedback" id="fb-${i}"></div>
+            <div class="task-hint-text" id="hint-${i}">💡 ${t.hint}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function checkAnswer(i){
+      const input=document.getElementById('ans-'+i);
+      const fb=document.getElementById('fb-'+i);
+      const val=input.value.trim().toLowerCase();
+      const correct=room.tasks[i].answer.toLowerCase();
+
+      if(!val){ fb.textContent='// enter an answer'; fb.className='task-feedback show fail'; return; }
+
+      if(val===correct){
+        fb.textContent='// correct! ✓ well done!'; fb.className='task-feedback show ok';
+        input.disabled=true;
+        document.querySelector(`#task-card-${i} .btn-check`).disabled=true;
+        markTaskDone(i);
+        setTimeout(()=>{ if(i+1<room.tasks.length) activateTask(i+1); },600);
+      } else {
+        fb.textContent='// incorrect — try again! Use the hint if stuck.'; fb.className='task-feedback show fail';
+        input.style.borderColor='var(--red)';
+        setTimeout(()=>input.style.borderColor='',1500);
+      }
+    }
+
+    function showHint(i){
+      document.getElementById('hint-'+i).classList.toggle('show');
+    }
+
+    function markTaskDone(i){
+      const p=progress[room.id];
+      p.taskStates[i]=true;
+      p.tasksDone=Object.values(p.taskStates).filter(Boolean).length;
+      p.completed=p.tasksDone===room.tasks.length;
+      localStorage.setItem('hl_progress_'+session.username,JSON.stringify(progress));
+
+      const card=document.getElementById('task-card-'+i);
+      card.classList.add('completed');
+      const titleEl=card.querySelector('.task-card-title');
+      if(titleEl) titleEl.style.textDecoration='line-through';
+      if(!card.querySelector('.task-card-check')){
+        const check=document.createElement('span');
+        check.className='task-card-check'; check.textContent='✓ DONE';
+        card.querySelector('.task-card-header').appendChild(check);
+      }
+
+      renderSideTasks();
+      if(p.completed) document.getElementById('completion-banner').classList.add('show');
+    }
+
+    function updateProgress(){
+      const p=progress[room.id];
+      const total=room.tasks.length;
+      const pct=total>0?Math.round((p.tasksDone/total)*100):0;
+      document.getElementById('progress-text').textContent=`${p.tasksDone} / ${total}`;
+      document.getElementById('progress-fill').style.width=pct+'%';
+      if(p.completed) document.getElementById('completion-banner').classList.add('show');
+    }
+
+    function setupTerminal(){
+      const input=document.getElementById('terminal-input');
+      if(!input) return;
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){
+          const cmd=input.value.trim();
+          if(cmd){ runCommand(cmd); cmdHistory.unshift(cmd); histIdx=-1; }
+          input.value='';
+        }
+        if(e.key==='ArrowUp'){ e.preventDefault(); histIdx=Math.min(histIdx+1,cmdHistory.length-1); input.value=cmdHistory[histIdx]||''; }
+        if(e.key==='ArrowDown'){ e.preventDefault(); histIdx=Math.max(histIdx-1,-1); input.value=histIdx===-1?'':cmdHistory[histIdx]; }
+      });
+    }
+
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function addLine(cls,text){
+      const body=document.getElementById('terminal-body');
+      if(!body) return;
+      const d=document.createElement('div'); d.className='t-line';
+      d.innerHTML=`<span class="out ${cls}">${esc(text)}</span>`;
+      body.appendChild(d); body.scrollTop=body.scrollHeight;
+    }
+
+    function runCommand(cmd){
+      const body=document.getElementById('terminal-body');
+      if(!body) return;
+      const d=document.createElement('div'); d.className='t-line';
+      d.innerHTML=`<span class="t-prompt">user@hacklab:~$</span><span class="t-cmd" style="margin-left:8px">${esc(cmd)}</span>`;
+      body.appendChild(d);
+      const handler=COMMANDS[cmd.toLowerCase().trim()];
+      if(handler){ const r=handler(); if(r==='__clear__') body.innerHTML=''; else r.forEach(l=>addLine(l.c,l.t)); }
+      else{ addLine('error',`bash: ${cmd}: command not found`); addLine('info','Tip: Start the real Kali terminal with ⚡ START MACHINE'); }
+      body.scrollTop=body.scrollHeight;
+    }
+
+    init();
+  </script>
+</body>
+</html>

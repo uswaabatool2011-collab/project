@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HackLab — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --surface: #0f1318;
+      --border: #1e2530;
+      --green: #00ff88;
+      --green-dim: #00ff8833;
+      --red: #ff3c5a;
+      --text: #c9d1d9;
+      --text-dim: #586069;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Rajdhani', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--sans);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 40px 40px; animation: gridMove 20s linear infinite; pointer-events: none;
+    }
+    @keyframes gridMove { 0% { transform: translateY(0); } 100% { transform: translateY(40px); } }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+      pointer-events: none; z-index: 100;
+    }
+    .container { width: 100%; max-width: 440px; padding: 20px; z-index: 10; animation: fadeUp 0.6s ease forwards; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .logo { text-align: center; margin-bottom: 36px; }
+    .logo-icon { font-size: 2.5rem; display: block; margin-bottom: 8px; filter: drop-shadow(0 0 16px var(--green)); }
+    .logo h1 { font-family: var(--mono); font-size: 1.8rem; color: var(--green); text-shadow: 0 0 20px var(--green); letter-spacing: 0.1em; }
+    .logo p { font-size: 0.85rem; color: var(--text-dim); font-family: var(--mono); margin-top: 4px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+      padding: 36px; position: relative; box-shadow: 0 0 60px rgba(0,255,136,0.04), 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--green), transparent); opacity: 0.7; }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+    .tab-btn { flex: 1; padding: 10px; background: none; border: none; color: var(--text-dim); font-family: var(--mono); font-size: 0.9rem; cursor: pointer; letter-spacing: 0.1em; position: relative; transition: color 0.2s; }
+    .tab-btn::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--green); transform: scaleX(0); transition: transform 0.2s; }
+    .tab-btn.active { color: var(--green); }
+    .tab-btn.active::after { transform: scaleX(1); }
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-family: var(--mono); font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.12em; margin-bottom: 8px; text-transform: uppercase; }
+    .field input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; color: var(--text); font-family: var(--mono); font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+    .field input::placeholder { color: var(--text-dim); }
+    .btn-primary { width: 100%; padding: 14px; background: transparent; border: 1px solid var(--green); color: var(--green); font-family: var(--mono); font-size: 1rem; letter-spacing: 0.15em; cursor: pointer; border-radius: 3px; position: relative; overflow: hidden; transition: color 0.2s, box-shadow 0.2s; margin-top: 8px; text-transform: uppercase; }
+    .btn-primary::before { content: ''; position: absolute; inset: 0; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; z-index: 0; }
+    .btn-primary:hover::before { transform: scaleX(1); }
+    .btn-primary:hover { color: #0a0c0f; box-shadow: 0 0 20px var(--green-dim); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .message { margin-top: 16px; padding: 10px 14px; border-radius: 3px; font-family: var(--mono); font-size: 0.82rem; display: none; }
+    .message.error { background: rgba(255,60,90,0.1); border: 1px solid rgba(255,60,90,0.3); color: var(--red); display: block; }
+    .message.success { background: rgba(0,255,136,0.07); border: 1px solid rgba(0,255,136,0.2); color: var(--green); display: block; }
+    .back-link { text-align: center; margin-top: 20px; }
+    .back-link a { font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+    .back-link a:hover { color: var(--green); }
+    .cursor { display: inline-block; width: 8px; height: 14px; background: var(--green); animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 2px; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <span class="logo-icon">🔒</span>
+      <h1>HackLab<span class="cursor"></span></h1>
+      <p>// learn ethical hacking the right way</p>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">LOGIN</button>
+        <button class="tab-btn" onclick="switchTab('register')">REGISTER</button>
+      </div>
+      <div class="form-panel active" id="panel-login">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="login-user" placeholder="agent_zero" autocomplete="username"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <button class="btn-primary" id="login-btn" onclick="handleLogin()"><span>// AUTHENTICATE</span></button>
+        <div class="message" id="login-msg"></div>
+      </div>
+      <div class="form-panel" id="panel-register">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="reg-user" placeholder="agent_zero" autocomplete="username"/>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@domain.com" autocomplete="email"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="min. 6 characters" autocomplete="new-password"/>
+        </div>
+        <button class="btn-primary" id="reg-btn" onclick="handleRegister()"><span>// CREATE ACCOUNT</span></button>
+        <div class="message" id="reg-msg"></div>
+      </div>
+    </div>
+    <div class="back-link"><a href="index.html">← back to home</a></div>
+  </div>
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+      });
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'message ' + type;
+      el.textContent = text;
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value;
+      if (!username || !password) return showMsg('login-msg', 'error', '// error: all fields required');
+
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = '// connecting...';
+
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg('login-msg', 'error', '// error: ' + data.error);
+          btn.disabled = false;
+          btn.querySelector('span').textContent = '// AUTHENTICATE';
+        } else {
+          localStorage.setItem('hl_token', data.token);
+          localStorage.setItem('hl_session', JSON.stringify({ username: data.username, email: data.email }));
+          showMsg('login-msg', 'success', '// access granted. redirecting...');
+          setTimeout(() => window.location.href = 'rooms.html', 1200);
+        }
+      } catch (err) {
+        showMsg('login-msg', 'error', '// error: cannot connect to server. Is it running?');
+        btn.disabled = false;
+        btn.querySelector('span').textContent = '// AUTHENTICATE';
+      }
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById('reg-user').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      if (!username || !email || !password) return showMsg('reg-msg', 'error', '// error: all fields required');
+      if (password.length < 6) return showMsg('reg-msg', 'error', '// error: password too short');
+
+      const btn = document.getElementById('reg-btn');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = '// creating...';
+
+      try {
+        const res = await fetch(`${API}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg('reg-msg', 'error', '// error: ' + data.error);
+          btn.disabled = false;
+          btn.querySelector('span').textContent = '// CREATE ACCOUNT';
+        } else {
+          localStorage.setItem('hl_token', data.token);
+          localStorage.setItem('hl_session', JSON.stringify({ username: data.username, email: data.email }));
+          showMsg('reg-msg', 'success', '// account created. redirecting...');
+          setTimeout(() => window.location.href = 'rooms.html', 1200);
+        }
+      } catch (err) {
+        showMsg('reg-msg', 'error', '// error: cannot connect to server. Is it running?');
+        btn.disabled = false;
+        btn.querySelector('span').textContent = '// CREATE ACCOUNT';
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const active = document.querySelector('.form-panel.active').id;
+        if (active === 'panel-login') handleLogin();
+        else handleRegister();
+      }
+    });
+
+    if (localStorage.getItem('hl_token') && localStorage.getItem('hl_session')) {
+  window.location.href = 'rooms.html';
+}
+  </script>
+</body>
+</html>

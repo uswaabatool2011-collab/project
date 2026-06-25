@@ -1,0 +1,43 @@
+FROM ubuntu:20.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    openssh-server \
+    openssh-client \
+    apache2 \
+    php \
+    netcat \
+    curl \
+    wget \
+    vim \
+    python3 \
+    sudo \
+    && apt-get clean
+
+# Create vulnerable user
+RUN useradd -m -s /bin/bash player && \
+    echo "player:password123" | chpasswd && \
+    echo "player ALL=(ALL) NOPASSWD: /usr/bin/vim" >> /etc/sudoers
+
+# Create flags
+RUN echo "flag{user_flag_found_123}" > /home/player/flag.txt && \
+    chmod 644 /home/player/flag.txt
+RUN echo "flag{root_flag_you_win_456}" > /root/root.txt && \
+    chmod 600 /root/root.txt
+
+# SUID binary for privesc
+RUN chmod u+s /usr/bin/vim.basic 2>/dev/null || true
+
+# Setup SSH
+RUN mkdir -p /var/run/sshd && \
+    echo "PermitRootLogin yes" >> /etc/ssh/sshd_config && \
+    echo "PasswordAuthentication yes" >> /etc/ssh/sshd_config
+
+# Vulnerable PHP page
+RUN mkdir -p /var/www/html && \
+    echo '<?php system($_GET["cmd"]); ?>' > /var/www/html/shell.php
+
+EXPOSE 22 80
+
+CMD ["/bin/bash", "-c", "service ssh start && service apache2 start && tail -f /dev/null"]

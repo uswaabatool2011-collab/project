@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HackLab — Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0a0c0f;--surface:#0f1318;--surface2:#141920;--border:#1e2530;--green:#00ff88;--green-dim:#00ff8818;--yellow:#ffd700;--red:#ff3c5a;--blue:#4da6ff;--text:#c9d1d9;--text-dim:#586069;--mono:'Share Tech Mono',monospace;--sans:'Rajdhani',sans-serif;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,136,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+    nav{background:rgba(10,12,15,0.95);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+    .nav-logo{font-family:var(--mono);font-size:1.1rem;color:var(--green);text-shadow:0 0 12px var(--green);text-decoration:none;}
+    .nav-right{display:flex;align-items:center;gap:16px;}
+    .btn-nav{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);background:none;border:1px solid var(--border);padding:6px 14px;cursor:pointer;border-radius:3px;transition:all 0.2s;text-decoration:none;}
+    .btn-nav:hover{border-color:var(--green);color:var(--green);}
+    .btn-logout{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);background:none;border:1px solid var(--border);padding:6px 14px;cursor:pointer;border-radius:3px;transition:all 0.2s;}
+    .btn-logout:hover{border-color:var(--red);color:var(--red);}
+    main{max-width:1000px;margin:0 auto;padding:40px 24px;position:relative;z-index:1;}
+
+    /* PROFILE HEADER */
+    .profile-header{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:32px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;gap:28px;}
+    .profile-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);}
+    .avatar{width:80px;height:80px;border-radius:4px;background:var(--surface2);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;box-shadow:0 0 20px var(--green-dim);}
+    .profile-info{}
+    .profile-username{font-family:var(--mono);font-size:1.6rem;color:var(--green);text-shadow:0 0 16px var(--green);margin-bottom:6px;}
+    .profile-email{font-family:var(--mono);font-size:0.8rem;color:var(--text-dim);margin-bottom:8px;}
+    .profile-joined{font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);}
+    .profile-joined span{color:var(--blue);}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px 24px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+    .stat-card:hover{border-color:var(--green);}
+    .stat-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+    .stat-card.green::before{background:var(--green);}
+    .stat-card.yellow::before{background:var(--yellow);}
+    .stat-card.blue::before{background:var(--blue);}
+    .stat-card.red::before{background:var(--red);}
+    .stat-label{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;}
+    .stat-value{font-family:var(--mono);font-size:2rem;font-weight:bold;}
+    .stat-card.green .stat-value{color:var(--green);}
+    .stat-card.yellow .stat-value{color:var(--yellow);}
+    .stat-card.blue .stat-value{color:var(--blue);}
+    .stat-card.red .stat-value{color:var(--red);}
+    .stat-sub{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-top:4px;}
+
+    /* PROGRESS BAR */
+    .progress-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:24px;margin-bottom:24px;}
+    .progress-section h2{font-family:var(--mono);font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;}
+    .progress-row{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+    .progress-row:last-child{margin-bottom:0;}
+    .progress-room-name{font-size:0.88rem;color:var(--text);min-width:200px;font-weight:600;}
+    .progress-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+    .progress-fill{height:100%;background:var(--green);box-shadow:0 0 8px var(--green);border-radius:3px;transition:width 0.8s ease;}
+    .progress-pct{font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);min-width:36px;text-align:right;}
+
+    /* BADGES */
+    .badges-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:24px;margin-bottom:24px;}
+    .badges-section h2{font-family:var(--mono);font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;}
+    .badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
+    .badge-card{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:18px;text-align:center;transition:all 0.2s;position:relative;}
+    .badge-card.earned{border-color:var(--yellow);box-shadow:0 0 16px rgba(255,215,0,0.08);}
+    .badge-card.locked{opacity:0.4;filter:grayscale(1);}
+    .badge-icon{font-size:2rem;margin-bottom:10px;display:block;}
+    .badge-name{font-family:var(--mono);font-size:0.72rem;color:var(--text);letter-spacing:0.05em;margin-bottom:4px;}
+    .badge-desc{font-size:0.75rem;color:var(--text-dim);line-height:1.4;}
+    .badge-earned-label{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:0.6rem;color:var(--yellow);background:rgba(255,215,0,0.1);padding:2px 6px;border-radius:2px;}
+
+    /* COMPLETED ROOMS */
+    .completed-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:24px;}
+    .completed-section h2{font-family:var(--mono);font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;}
+    .completed-room{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+    .completed-room:last-child{border-bottom:none;}
+    .completed-room-left{display:flex;align-items:center;gap:12px;}
+    .completed-room-icon{font-size:1.4rem;}
+    .completed-room-name{font-size:0.9rem;font-weight:600;color:#e6edf3;}
+    .completed-room-cat{font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);}
+    .completed-room-pts{font-family:var(--mono);font-size:0.82rem;color:var(--yellow);}
+    .no-completed{font-family:var(--mono);font-size:0.82rem;color:var(--text-dim);text-align:center;padding:20px 0;}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">🔒 HackLab</a>
+    <div class="nav-right">
+      <a href="rooms.html" class="btn-nav">ROOMS</a>
+      <button class="btn-logout" onclick="logout()">LOGOUT</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+      <div class="avatar" id="avatar">?</div>
+      <div class="profile-info">
+        <div class="profile-username" id="profile-username">Loading...</div>
+        <div class="profile-email" id="profile-email"></div>
+        <div class="profile-joined">Joined: <span id="profile-joined">—</span></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-label">Rooms Completed</div>
+        <div class="stat-value" id="stat-completed">0</div>
+        <div class="stat-sub" id="stat-completed-sub">of 0 total</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">Total Points</div>
+        <div class="stat-value" id="stat-points">0</div>
+        <div class="stat-sub">pts earned</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Tasks Done</div>
+        <div class="stat-value" id="stat-tasks">0</div>
+        <div class="stat-sub">across all rooms</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Completion</div>
+        <div class="stat-value" id="stat-pct">0%</div>
+        <div class="stat-sub">of all rooms</div>
+      </div>
+    </div>
+
+    <!-- ROOM PROGRESS -->
+    <div class="progress-section">
+      <h2>// ROOM PROGRESS</h2>
+      <div id="progress-list"></div>
+    </div>
+
+    <!-- BADGES -->
+    <div class="badges-section">
+      <h2>// BADGES</h2>
+      <div class="badges-grid" id="badges-grid"></div>
+    </div>
+
+    <!-- COMPLETED ROOMS -->
+    <div class="completed-section">
+      <h2>// COMPLETED ROOMS</h2>
+      <div id="completed-list"></div>
+    </div>
+  </main>
+
+  <script src="rooms.js"></script>
+  <script>
+    let session = null;
+    let progress = {};
+
+    const BADGES = [
+      { id: 'first_blood', icon: '🩸', name: 'First Blood', desc: 'Complete your first room', check: (c) => c >= 1 },
+      { id: 'getting_started', icon: '🚀', name: 'Getting Started', desc: 'Earn your first 100 points', check: (c, p) => p >= 100 },
+      { id: 'easy_rider', icon: '🟢', name: 'Easy Rider', desc: 'Complete 3 Easy rooms', check: (c, p, prog) => getRoomsByDiff('Easy', prog) >= 3 },
+      { id: 'middle_ground', icon: '🟡', name: 'Middle Ground', desc: 'Complete 2 Medium rooms', check: (c, p, prog) => getRoomsByDiff('Medium', prog) >= 2 },
+      { id: 'hard_core', icon: '🔴', name: 'Hard Core', desc: 'Complete 1 Hard room', check: (c, p, prog) => getRoomsByDiff('Hard', prog) >= 1 },
+      { id: 'point_chaser', icon: '💰', name: 'Point Chaser', desc: 'Earn 500 points', check: (c, p) => p >= 500 },
+      { id: 'linux_master', icon: '🐧', name: 'Linux Master', desc: 'Complete Linux Fundamentals', check: (c, p, prog) => prog['linux-fundamentals']?.completed },
+      { id: 'hacker', icon: '💻', name: 'Hacker', desc: 'Complete 5 rooms', check: (c) => c >= 5 },
+      { id: 'elite', icon: '👑', name: 'Elite', desc: 'Complete all rooms', check: (c) => c >= ROOMS.length },
+    ];
+
+    function getRoomsByDiff(diff, prog) {
+      return ROOMS.filter(r => r.difficulty === diff && prog[r.id]?.completed).length;
+    }
+
+    function init() {
+      const raw = localStorage.getItem('hl_session');
+      const token = localStorage.getItem('hl_token');
+      if (!raw || !token) return window.location.href = 'login.html';
+      session = JSON.parse(raw);
+      progress = JSON.parse(localStorage.getItem('hl_progress_' + session.username) || '{}');
+      renderProfile();
+    }
+
+    function renderProfile() {
+      // Avatar — first letter of username
+      document.getElementById('avatar').textContent = session.username[0].toUpperCase();
+      document.getElementById('profile-username').textContent = '// ' + session.username;
+      document.getElementById('profile-email').textContent = session.email || '';
+
+      // Join date from users (stored in localStorage when registered)
+      const users = JSON.parse(localStorage.getItem('hl_users') || '{}');
+      const joinDate = users[session.username]?.createdAt;
+      document.getElementById('profile-joined').textContent = joinDate
+        ? new Date(joinDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+        : 'Unknown';
+
+      // Stats
+      const completed = ROOMS.filter(r => progress[r.id]?.completed);
+      const totalPoints = completed.reduce((s, r) => s + r.points, 0);
+      const totalTasks = ROOMS.reduce((s, r) => s + (progress[r.id]?.tasksDone || 0), 0);
+      const pct = Math.round((completed.length / ROOMS.length) * 100);
+
+      document.getElementById('stat-completed').textContent = completed.length;
+      document.getElementById('stat-completed-sub').textContent = `of ${ROOMS.length} total`;
+      document.getElementById('stat-points').textContent = totalPoints;
+      document.getElementById('stat-tasks').textContent = totalTasks;
+      document.getElementById('stat-pct').textContent = pct + '%';
+
+      renderProgress();
+      renderBadges(completed.length, totalPoints);
+      renderCompleted(completed);
+    }
+
+    function renderProgress() {
+      const list = document.getElementById('progress-list');
+      const roomsWithProgress = ROOMS.filter(r => progress[r.id]?.tasksDone > 0 || progress[r.id]?.completed);
+
+      if (!roomsWithProgress.length) {
+        list.innerHTML = '<div style="font-family:monospace;font-size:0.82rem;color:var(--text-dim);text-align:center;padding:16px">// no progress yet — start a room!</div>';
+        return;
+      }
+
+      list.innerHTML = roomsWithProgress.map(r => {
+        const done = progress[r.id]?.tasksDone || 0;
+        const pct = Math.round((done / r.tasks) * 100);
+        return `<div class="progress-row">
+          <div class="progress-room-name">${r.icon} ${r.title}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-pct">${pct}%</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderBadges(completedCount, totalPoints) {
+      const grid = document.getElementById('badges-grid');
+      grid.innerHTML = BADGES.map(b => {
+        const earned = b.check(completedCount, totalPoints, progress);
+        return `<div class="badge-card ${earned ? 'earned' : 'locked'}">
+          ${earned ? '<div class="badge-earned-label">EARNED</div>' : ''}
+          <span class="badge-icon">${b.icon}</span>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${b.desc}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderCompleted(completed) {
+      const list = document.getElementById('completed-list');
+      if (!completed.length) {
+        list.innerHTML = '<div class="no-completed">// no rooms completed yet</div>';
+        return;
+      }
+      list.innerHTML = completed.map(r => `
+        <div class="completed-room">
+          <div class="completed-room-left">
+            <span class="completed-room-icon">${r.icon}</span>
+            <div>
+              <div class="completed-room-name">${r.title}</div>
+              <div class="completed-room-cat">${r.category} · ${r.difficulty}</div>
+            </div>
+          </div>
+          <div class="completed-room-pts">+${r.points} pts</div>
+        </div>`).join('');
+    }
+
+    function logout() {
+      localStorage.removeItem('hl_session');
+      localStorage.removeItem('hl_token');
+      window.location.href = 'login.html';
+    }
+
+    init();
+  </script>
+</body>
+</html>
